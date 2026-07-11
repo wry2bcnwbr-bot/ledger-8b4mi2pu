@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Kingshot 課金台帳 v2</title>
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#14110a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="台帳">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300;400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#14110a;
+    --panel:#1e1a10;
+    --panel-2:#262010;
+    --line:#3a3320;
+    --line-soft:#2c2716;
+    --gold:#e8b04b;
+    --gold-hi:#f6cd6e;
+    --gold-dim:#9a7c34;
+    --ink:#efe9dd;
+    --muted:#9a9183;
+    --muted-2:#6f6656;
+    --cum:#cbb98a;
+    --bad:#c0584d;
+    --ok:#6fae5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 520px at 82% -12%, #2a2310 0%, rgba(42,35,16,0) 62%),
+      var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans JP",system-ui,sans-serif;
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    padding:22px 14px 40px;
+  }
+  .wrap{max-width:720px;margin:0 auto}
+
+  /* ---------- header ---------- */
+  header{border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:16px}
+  .eyebrow{
+    font-family:"Oswald",sans-serif;letter-spacing:.34em;text-transform:uppercase;
+    font-size:11px;color:var(--gold-dim);font-weight:500;margin:0 0 5px
+  }
+  h1{
+    font-family:"Oswald",sans-serif;font-weight:600;font-size:clamp(24px,6vw,34px);
+    line-height:1;margin:0;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px
+  }
+  h1 .jp{font-family:"Noto Sans JP",sans-serif;font-weight:700;font-size:.62em}
+
+  /* ---------- hero ---------- */
+  .hero{
+    background:linear-gradient(180deg,var(--panel-2),var(--panel));
+    border:1px solid var(--line);border-radius:14px;
+    padding:18px 18px 16px;margin-bottom:14px;position:relative;overflow:hidden
+  }
+  .hero::before{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(420px 160px at 100% 0,rgba(232,176,75,.10),transparent 70%)
+  }
+  .hero .lab{font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold-dim);font-family:"Oswald",sans-serif;font-weight:500}
+  .hero .big{
+    font-family:"Oswald",sans-serif;font-weight:600;letter-spacing:.01em;
+    font-size:clamp(38px,11vw,58px);line-height:1.02;color:var(--gold-hi);margin:2px 0 2px;
+    font-variant-numeric:tabular-nums
+  }
+  .hero .big .yen{font-size:.5em;color:var(--gold-dim);margin-right:4px;vertical-align:.06em}
+  .hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+  .hero .row .cell{min-width:96px}
+  .hero .row .k{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted-2);font-family:"Oswald",sans-serif}
+  .hero .row .v{font-family:"Oswald",sans-serif;font-weight:500;font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}
+
+  /* ---------- quick add ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+  .card h2{
+    font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.16em;text-transform:uppercase;
+    font-size:12px;color:var(--gold-dim);margin:0 0 12px;display:flex;align-items:center;gap:8px
+  }
+  .card h2::after{content:"";flex:1;height:1px;background:var(--line-soft)}
+
+  .amt-wrap{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .amt-yen{font-family:"Oswald",sans-serif;font-size:30px;color:var(--gold-dim);font-weight:400}
+  #amount{
+    flex:1;background:#100d07;border:1px solid var(--line);border-radius:10px;
+    color:var(--gold-hi);font-family:"Oswald",sans-serif;font-weight:600;
+    font-size:34px;padding:8px 14px;width:100%;outline:none;font-variant-numeric:tabular-nums;
+    letter-spacing:.01em
+  }
+  #amount:focus{border-color:var(--gold-dim);box-shadow:0 0 0 3px rgba(232,176,75,.12)}
+  #amount::placeholder{color:var(--muted-2)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{
+    background:var(--panel-2);border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);font-size:13px;padding:6px 12px;cursor:pointer;user-select:none;
+    font-family:"Noto Sans JP",sans-serif;transition:all .12s ease;white-space:nowrap
+  }
+  .chip:hover{border-color:var(--gold-dim);color:var(--ink)}
+  .chip.amt{font-family:"Oswald",sans-serif;font-weight:500;letter-spacing:.02em}
+  .chip.cat.sel{background:rgba(232,176,75,.16);border-color:var(--gold);color:var(--gold-hi);font-weight:500}
+
+  .meta-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+  .field{display:flex;flex-direction:column;gap:3px}
+  .field label{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted-2);font-family:"Oswald",sans-serif}
+  input[type=date],#memo{
+    background:#100d07;border:1px solid var(--line);border-radius:8px;color:var(--ink);
+    font-family:"Noto Sans JP",sans-serif;font-size:14px;padding:7px 10px;outline:none
+  }
+  input[type=date]{color-scheme:dark;min-width:150px}
+  #memo{flex:1;min-width:140px}
+  input[type=date]:focus,#memo:focus{border-color:var(--gold-dim)}
+
+  .btn{
+    width:100%;background:linear-gradient(180deg,var(--gold),var(--gold-dim));
+    color:#1a1408;border:none;border-radius:10px;padding:13px;cursor:pointer;
+    font-family:"Oswald",sans-serif;font-weight:600;font-size:16px;letter-spacing:.1em;text-transform:uppercase
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+
+  /* ---------- chart ---------- */
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-left:auto}
+  .seg button{
+    background:transparent;border:none;color:var(--muted);font-family:"Oswald",sans-serif;
+    font-size:12px;letter-spacing:.08em;padding:5px 12px;cursor:pointer;text-transform:uppercase
+  }
+  .seg button.on{background:var(--gold);color:#1a1408;font-weight:600}
+  .chart-box{width:100%;overflow-x:auto}
+  svg{display:block;width:100%;height:auto}
+  .legend{display:flex;gap:16px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+  .legend .sw{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+
+  /* ---------- ledger rows ---------- */
+  .ledger .lrow{
+    display:grid;grid-template-columns:74px 1fr auto;gap:10px;align-items:center;
+    padding:9px 0;border-bottom:1px solid var(--line-soft)
+  }
+  .ledger .lrow:last-child{border-bottom:none}
+  .lmonth{font-family:"Oswald",sans-serif;font-size:14px;color:var(--muted);letter-spacing:.03em}
+  .lbar-track{height:9px;background:var(--panel-2);border-radius:5px;overflow:hidden}
+  .lbar-fill{height:100%;background:linear-gradient(90deg,var(--gold-dim),var(--gold));border-radius:5px}
+  .lval{font-family:"Oswald",sans-serif;font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:right}
+  .lval small{color:var(--muted-2);font-size:11px;margin-left:4px}
+
+  /* ---------- category ---------- */
+  .catrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:7px 0}
+  .catname{font-size:13px;color:var(--ink);display:flex;align-items:center;gap:8px}
+  .cdot{width:9px;height:9px;border-radius:50%;flex:none}
+  .cattrack{grid-column:1/-1;height:6px;background:var(--panel-2);border-radius:4px;overflow:hidden;margin-top:-2px}
+  .catfill{height:100%;border-radius:4px}
+  .catval{font-family:"Oswald",sans-serif;font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+  /* ---------- entries ---------- */
+  .entry{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+  .entry:last-child{border-bottom:none}
+  .edate{font-family:"Oswald",sans-serif;font-size:12px;color:var(--muted-2);width:52px}
+  .ecat{font-size:13px;color:var(--ink)}
+  .ecat .memo{display:block;font-size:11px;color:var(--muted-2)}
+  .eval{font-family:"Oswald",sans-serif;font-size:15px;color:var(--gold);font-variant-numeric:tabular-nums;text-align:right}
+  .del{background:none;border:none;color:var(--muted-2);cursor:pointer;font-size:16px;padding:2px 6px;line-height:1}
+  .del:hover{color:var(--bad)}
+
+  .empty{color:var(--muted-2);font-size:13px;text-align:center;padding:18px 0}
+
+  /* ---------- footer ---------- */
+  .foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+  .foot button{
+    flex:1;min-width:120px;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+    color:var(--muted);font-family:"Noto Sans JP",sans-serif;font-size:13px;padding:9px;cursor:pointer
+  }
+  .foot button:hover{border-color:var(--gold-dim);color:var(--ink)}
+  .foot button.danger:hover{border-color:var(--bad);color:var(--bad)}
+  .note{font-size:11px;color:var(--muted-2);margin-top:10px;line-height:1.5}
+  .warn{background:rgba(192,88,77,.12);border:1px solid var(--bad);border-radius:8px;padding:8px 11px;font-size:12px;color:#e6a49c;margin-bottom:12px}
+  .nudge{display:none;background:rgba(232,176,75,.10);border:1px solid var(--gold-dim);border-radius:8px;padding:8px 11px;font-size:12px;color:var(--gold-hi);margin-bottom:12px;line-height:1.5}
+  .nudge b{color:var(--gold-hi)}
+  .nudge button{margin-left:8px;background:var(--gold);color:#1a1408;border:none;border-radius:6px;font-family:"Noto Sans JP",sans-serif;font-weight:700;font-size:12px;padding:4px 10px;cursor:pointer;white-space:nowrap}
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+    background:var(--gold);color:#1a1408;font-family:"Oswald",sans-serif;font-weight:600;
+    padding:10px 22px;border-radius:999px;font-size:14px;letter-spacing:.05em;
+    opacity:0;transition:all .22s ease;pointer-events:none;z-index:50;text-transform:uppercase
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  input[type=file]{display:none}
+  .save-badge{margin-top:8px;font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:7px;
+    font-family:"Noto Sans JP",sans-serif;border:1px solid var(--line);border-radius:999px;padding:4px 12px;background:var(--panel)}
+  .save-badge .dot{width:8px;height:8px;border-radius:50%;background:var(--muted-2)}
+  .save-badge.ok .dot{background:var(--ok)}
+  .save-badge.bad{color:#e6a49c;border-color:var(--bad)}
+  .save-badge.bad .dot{background:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Kingshot · Server #904 · Morpheus</p>
+    <h1>ROYAL LEDGER <span class="jp">課金台帳</span></h1>
+    <div class="save-badge" id="saveBadge"><span class="dot"></span>読み込み中…</div>
+  </header>
+
+  <div id="storageWarn" class="warn" style="display:none">
+    この環境ではデータを保存できません（プライベートブラウズ等）。入力を残すには通常のSafariで開き直し、<b>ホーム画面に追加したアイコンから起動</b>してください。
+  </div>
+
+  <div id="backupNudge" class="nudge">
+    前回のバックアップから <b class="bn-num">0</b> 件増えています。<b>月1回の書き出しを推奨。</b>
+    <button id="nudgeExport">今すぐ書き出す</button>
+  </div>
+
+  <!-- HERO: cumulative -->
+  <div class="hero">
+    <div class="lab">累計課金</div>
+    <div class="big" id="heroCum"><span class="yen">¥</span>0</div>
+    <div class="row">
+      <div class="cell"><div class="k">今月</div><div class="v" id="heroMonth">¥0</div></div>
+      <div class="cell"><div class="k">月平均</div><div class="v" id="heroAvg">¥0</div></div>
+      <div class="cell"><div class="k">記録数</div><div class="v" id="heroCount">0</div></div>
+      <div class="cell"><div class="k">期間</div><div class="v" id="heroSpan">—</div></div>
+    </div>
+  </div>
+
+  <!-- QUICK ADD -->
+  <div class="card">
+    <h2>記録する</h2>
+    <div class="amt-wrap">
+      <span class="amt-yen">¥</span>
+      <input id="amount" type="text" inputmode="numeric" placeholder="0" autocomplete="off">
+    </div>
+    <div class="chips" id="amtChips"></div>
+    <div class="chips" id="catChips"></div>
+    <div class="meta-row">
+      <div class="field"><label>日付</label><input type="date" id="date"></div>
+      <div class="field" style="flex:1"><label>メモ（任意）</label><input id="memo" type="text" placeholder="パック名など" autocomplete="off"></div>
+    </div>
+    <button class="btn" id="addBtn">台帳に刻む</button>
+  </div>
+
+  <!-- CHART -->
+  <div class="card">
+    <h2>推移
+      <span class="seg" id="modeSeg">
+        <button data-mode="month" class="on">月別</button>
+        <button data-mode="cum">累計</button>
+      </span>
+    </h2>
+    <div class="chart-box"><div id="chart"></div></div>
+    <div class="legend">
+      <span><span class="sw" style="background:var(--gold)"></span>月別課金</span>
+      <span><span class="sw" style="background:var(--cum)"></span>累計</span>
+    </div>
+  </div>
+
+  <!-- MONTHLY LEDGER -->
+  <div class="card">
+    <h2>月別内訳</h2>
+    <div class="ledger" id="ledger"><div class="empty">まだ記録がありません</div></div>
+  </div>
+
+  <!-- CATEGORY -->
+  <div class="card">
+    <h2>カテゴリ内訳（累計）</h2>
+    <div id="catBreak"><div class="empty">—</div></div>
+  </div>
+
+  <!-- ENTRIES -->
+  <div class="card">
+    <h2>最近の記録</h2>
+    <div id="entries"><div class="empty">—</div></div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="foot">
+    <button id="exportBtn">書き出し（バックアップ）</button>
+    <button id="importBtn">読み込み（旧データ流し込み）</button>
+    <button id="resetBtn" class="danger">全消去</button>
+    <input type="file" id="fileInput" accept="application/json,.json">
+  </div>
+  <p class="note">
+    記録は「刻む」を押した瞬間に、この端末内に<b>自動で二重保存</b>（localStorage＋IndexedDB）。上のバッジで保存状態を常時確認できる。<br>
+    <b>日常の入力は必ずホーム画面アイコンから。</b>Safariのタブとホーム画面アイコンは保存領域が別になる場合があります。念のため月1回「書き出し」でバックアップを。<br>
+    2025/09〜2026/06の全689件(¥751,930)はCSVから移行済み・内蔵。初回起動時に自動で台帳に載ります。
+  </p>
+</div>
+
+<div class="toast" id="toast">刻んだ</div>
+
+<script>
+/* =========================================================
+   Kingshot Royal Ledger — spending manager
+   Storage: localStorage + IndexedDB (dual write, on-device).
+   Loads both, adopts the fuller/newer, self-heals the other.
+   No cloud, no server. Data lives on this device only.
+========================================================= */
+const KEY = "kingshot-ledger:v2";
+const IDB_NAME = "kingshot-ledger";
+const IDB_STORE = "kv";
+const IDB_KEY = "state:v2";
+const EXPORT_KEY = "kingshot-ledger:lastExportCount";
+const BACKUP_THRESHOLD = 30;
+const CATS = [
+  {name:"通常パック",    color:"#e8b04b"},
+  {name:"公式パック",    color:"#d06a63"},
+  {name:"パス系",       color:"#5b8fb0"},
+  {name:"Daily Worship", color:"#6fae5a"},
+  {name:"Daily Deal",   color:"#b07acb"},
+  {name:"その他",       color:"#9a9183"},
+];
+const AMT_PRESETS = [150,320,500,800,1600,3200];
+
+const SEED = [{"id":"s0000","date":"2025-09-06","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0001","date":"2025-09-11","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0002","date":"2025-09-11","cat":"通常パック","amount":650,"memo":"Normal Pack 4"},{"id":"s0003","date":"2025-09-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0004","date":"2025-09-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0005","date":"2025-09-17","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0006","date":"2025-09-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0007","date":"2025-09-20","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0008","date":"2025-09-20","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0009","date":"2025-09-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0010","date":"2025-09-24","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0011","date":"2025-09-26","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0012","date":"2025-09-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0013","date":"2025-10-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0014","date":"2025-10-01","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0015","date":"2025-10-02","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0016","date":"2025-10-05","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0017","date":"2025-10-08","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0018","date":"2025-10-13","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0019","date":"2025-10-13","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0020","date":"2025-10-13","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0021","date":"2025-10-13","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0022","date":"2025-10-23","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0023","date":"2025-10-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0024","date":"2025-10-23","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0025","date":"2025-10-23","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0026","date":"2025-10-23","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0027","date":"2025-11-03","cat":"Daily Deal","amount":800,"memo":"Daily Deal (30d)"},{"id":"s0028","date":"2025-11-03","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0029","date":"2025-11-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0030","date":"2025-11-03","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0031","date":"2025-11-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0032","date":"2025-11-03","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0033","date":"2025-11-08","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0034","date":"2025-11-08","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0035","date":"2025-11-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0036","date":"2025-11-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0037","date":"2025-11-08","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0038","date":"2025-11-08","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0039","date":"2025-11-08","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0040","date":"2025-11-08","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0041","date":"2025-11-08","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0042","date":"2025-11-08","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0043","date":"2025-11-17","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0044","date":"2025-11-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0045","date":"2025-11-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0046","date":"2025-11-17","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0047","date":"2025-11-17","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0048","date":"2025-11-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0049","date":"2025-11-17","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0050","date":"2025-11-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0051","date":"2025-11-17","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0052","date":"2025-11-18","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0053","date":"2025-11-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0054","date":"2025-11-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0055","date":"2025-11-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0056","date":"2025-11-19","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0057","date":"2025-11-19","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0058","date":"2025-11-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0059","date":"2025-11-19","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0060","date":"2025-11-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0061","date":"2025-11-24","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0062","date":"2025-11-24","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0063","date":"2025-11-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0064","date":"2025-11-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0065","date":"2025-11-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0066","date":"2025-11-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0067","date":"2025-11-24","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0068","date":"2025-11-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0069","date":"2025-11-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0070","date":"2025-11-28","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0071","date":"2025-11-28","cat":"その他","amount":150,"memo":"Handful of Gems"},{"id":"s0072","date":"2025-11-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0073","date":"2025-11-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0074","date":"2025-11-30","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0075","date":"2025-11-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0076","date":"2025-11-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0077","date":"2025-11-30","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0078","date":"2025-11-30","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0079","date":"2025-12-02","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0080","date":"2025-12-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0081","date":"2025-12-02","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0082","date":"2025-12-02","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0083","date":"2025-12-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0084","date":"2025-12-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0085","date":"2025-12-09","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0086","date":"2025-12-09","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0087","date":"2025-12-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0088","date":"2025-12-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0089","date":"2025-12-09","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0090","date":"2025-12-09","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0091","date":"2025-12-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0092","date":"2025-12-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0093","date":"2025-12-15","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0094","date":"2025-12-15","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0095","date":"2025-12-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0096","date":"2025-12-15","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0097","date":"2025-12-15","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0098","date":"2025-12-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0099","date":"2025-12-15","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0100","date":"2025-12-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0101","date":"2025-12-17","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0102","date":"2025-12-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0103","date":"2025-12-17","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0104","date":"2025-12-17","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0105","date":"2025-12-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0106","date":"2025-12-17","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0107","date":"2025-12-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0108","date":"2025-12-18","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0109","date":"2025-12-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0110","date":"2025-12-18","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0111","date":"2025-12-18","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0112","date":"2025-12-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0113","date":"2025-12-18","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0114","date":"2025-12-21","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0115","date":"2025-12-21","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0116","date":"2025-12-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0117","date":"2025-12-22","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0118","date":"2025-12-22","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0119","date":"2025-12-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0120","date":"2025-12-22","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0121","date":"2025-12-22","cat":"通常パック","amount":8000,"memo":"Normal Pack 14"},{"id":"s0122","date":"2025-12-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0123","date":"2025-12-25","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0124","date":"2025-12-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0125","date":"2025-12-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0126","date":"2025-12-25","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0127","date":"2025-12-25","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0128","date":"2025-12-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0129","date":"2025-12-25","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0130","date":"2025-12-25","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0131","date":"2025-12-25","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0132","date":"2025-12-25","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0133","date":"2025-12-25","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0134","date":"2025-12-25","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0135","date":"2025-12-28","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0136","date":"2025-12-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0137","date":"2025-12-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0138","date":"2025-12-28","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0139","date":"2025-12-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0140","date":"2025-12-28","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0141","date":"2025-12-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0142","date":"2025-12-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0143","date":"2025-12-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0144","date":"2025-12-28","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0145","date":"2025-12-30","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0146","date":"2025-12-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0147","date":"2025-12-30","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0148","date":"2025-12-30","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0149","date":"2025-12-30","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0150","date":"2025-12-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0151","date":"2025-12-30","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0152","date":"2025-12-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0153","date":"2025-12-30","cat":"通常パック","amount":650,"memo":"Normal Pack 4"},{"id":"s0154","date":"2025-12-30","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0155","date":"2025-12-30","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0156","date":"2025-12-31","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0157","date":"2025-12-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0158","date":"2026-01-01","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0159","date":"2026-01-01","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0160","date":"2026-01-01","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0161","date":"2026-01-01","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0162","date":"2026-01-01","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0163","date":"2026-01-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0164","date":"2026-01-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0165","date":"2026-01-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0166","date":"2026-01-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0167","date":"2026-01-03","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0168","date":"2026-01-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0169","date":"2026-01-03","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0170","date":"2026-01-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0171","date":"2026-01-03","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0172","date":"2026-01-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0173","date":"2026-01-04","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0174","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0175","date":"2026-01-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0176","date":"2026-01-13","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0177","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0178","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0179","date":"2026-01-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0180","date":"2026-01-13","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0181","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0182","date":"2026-01-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0183","date":"2026-01-13","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0184","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0185","date":"2026-01-13","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0186","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0187","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0188","date":"2026-01-13","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0189","date":"2026-01-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0190","date":"2026-01-16","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0191","date":"2026-01-16","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0192","date":"2026-01-16","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0193","date":"2026-01-16","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0194","date":"2026-01-16","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0195","date":"2026-01-16","cat":"その他","amount":3200,"memo":"Fund Bundle"},{"id":"s0196","date":"2026-01-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0197","date":"2026-01-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0198","date":"2026-01-21","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0199","date":"2026-01-21","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0200","date":"2026-01-22","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0201","date":"2026-01-22","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0202","date":"2026-01-22","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0203","date":"2026-01-22","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0204","date":"2026-01-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0205","date":"2026-01-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0206","date":"2026-01-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0207","date":"2026-01-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0208","date":"2026-01-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0209","date":"2026-01-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0210","date":"2026-01-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0211","date":"2026-01-25","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0212","date":"2026-01-25","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0213","date":"2026-01-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0214","date":"2026-01-26","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0215","date":"2026-01-26","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0216","date":"2026-01-26","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0217","date":"2026-01-27","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0218","date":"2026-01-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0219","date":"2026-01-27","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0220","date":"2026-01-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0221","date":"2026-01-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0222","date":"2026-01-27","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0223","date":"2026-01-27","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0224","date":"2026-01-27","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0225","date":"2026-01-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0226","date":"2026-01-28","cat":"通常パック","amount":8000,"memo":"Normal Pack 14"},{"id":"s0227","date":"2026-01-28","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0228","date":"2026-01-28","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0229","date":"2026-01-28","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0230","date":"2026-01-28","cat":"通常パック","amount":15800,"memo":"Normal Pack 16"},{"id":"s0231","date":"2026-01-28","cat":"通常パック","amount":15800,"memo":"Normal Pack 16"},{"id":"s0232","date":"2026-01-29","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0233","date":"2026-01-29","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0234","date":"2026-01-29","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0235","date":"2026-01-29","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0236","date":"2026-01-29","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0237","date":"2026-01-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0238","date":"2026-01-31","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0239","date":"2026-01-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0240","date":"2026-01-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0241","date":"2026-01-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0242","date":"2026-01-31","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0243","date":"2026-01-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0244","date":"2026-01-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0245","date":"2026-01-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0246","date":"2026-02-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0247","date":"2026-02-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0248","date":"2026-02-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0249","date":"2026-02-03","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0250","date":"2026-02-03","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0251","date":"2026-02-03","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0252","date":"2026-02-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0253","date":"2026-02-03","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0254","date":"2026-02-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0255","date":"2026-02-06","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0256","date":"2026-02-06","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0257","date":"2026-02-06","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0258","date":"2026-02-06","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0259","date":"2026-02-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0260","date":"2026-02-10","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0261","date":"2026-02-10","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0262","date":"2026-02-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0263","date":"2026-02-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0264","date":"2026-02-10","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0265","date":"2026-02-10","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0266","date":"2026-02-10","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0267","date":"2026-02-10","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0268","date":"2026-02-13","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0269","date":"2026-02-13","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0270","date":"2026-02-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0271","date":"2026-02-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0272","date":"2026-02-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0273","date":"2026-02-13","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0274","date":"2026-02-13","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0275","date":"2026-02-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0276","date":"2026-02-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0277","date":"2026-02-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0278","date":"2026-02-13","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0279","date":"2026-02-13","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0280","date":"2026-02-13","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0281","date":"2026-02-15","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0282","date":"2026-02-15","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0283","date":"2026-02-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0284","date":"2026-02-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0285","date":"2026-02-15","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0286","date":"2026-02-15","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0287","date":"2026-02-15","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0288","date":"2026-02-15","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0289","date":"2026-02-15","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0290","date":"2026-02-17","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0291","date":"2026-02-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0292","date":"2026-02-17","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0293","date":"2026-02-17","cat":"通常パック","amount":8000,"memo":"Normal Pack 14"},{"id":"s0294","date":"2026-02-18","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0295","date":"2026-02-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0296","date":"2026-02-18","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0297","date":"2026-02-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0298","date":"2026-02-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0299","date":"2026-02-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0300","date":"2026-02-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0301","date":"2026-02-19","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0302","date":"2026-02-19","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0303","date":"2026-02-19","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0304","date":"2026-02-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0305","date":"2026-02-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0306","date":"2026-02-21","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0307","date":"2026-02-21","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0308","date":"2026-02-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0309","date":"2026-02-21","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0310","date":"2026-02-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0311","date":"2026-02-21","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0312","date":"2026-02-21","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0313","date":"2026-02-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0314","date":"2026-02-22","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0315","date":"2026-02-22","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0316","date":"2026-02-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0317","date":"2026-02-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0318","date":"2026-02-24","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0319","date":"2026-02-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0320","date":"2026-02-24","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0321","date":"2026-02-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0322","date":"2026-02-28","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0323","date":"2026-02-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0324","date":"2026-02-28","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0325","date":"2026-02-28","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0326","date":"2026-02-28","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0327","date":"2026-03-01","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0328","date":"2026-03-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0329","date":"2026-03-01","cat":"その他","amount":150,"memo":"Handful of Gems"},{"id":"s0330","date":"2026-03-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0331","date":"2026-03-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0332","date":"2026-03-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0333","date":"2026-03-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0334","date":"2026-03-01","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0335","date":"2026-03-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0336","date":"2026-03-03","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0337","date":"2026-03-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0338","date":"2026-03-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0339","date":"2026-03-03","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0340","date":"2026-03-03","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0341","date":"2026-03-04","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0342","date":"2026-03-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0343","date":"2026-03-04","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0344","date":"2026-03-04","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0345","date":"2026-03-04","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0346","date":"2026-03-07","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0347","date":"2026-03-07","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0348","date":"2026-03-07","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0349","date":"2026-03-07","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0350","date":"2026-03-07","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0351","date":"2026-03-07","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0352","date":"2026-03-08","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0353","date":"2026-03-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0354","date":"2026-03-09","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0355","date":"2026-03-09","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0356","date":"2026-03-09","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0357","date":"2026-03-10","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0358","date":"2026-03-10","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0359","date":"2026-03-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0360","date":"2026-03-10","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0361","date":"2026-03-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0362","date":"2026-03-10","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0363","date":"2026-03-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0364","date":"2026-03-10","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0365","date":"2026-03-10","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0366","date":"2026-03-11","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0367","date":"2026-03-11","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0368","date":"2026-03-11","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0369","date":"2026-03-11","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0370","date":"2026-03-11","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0371","date":"2026-03-11","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0372","date":"2026-03-12","cat":"通常パック","amount":15800,"memo":"Normal Pack 16"},{"id":"s0373","date":"2026-03-12","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0374","date":"2026-03-12","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0375","date":"2026-03-12","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0376","date":"2026-03-13","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0377","date":"2026-03-13","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0378","date":"2026-03-13","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0379","date":"2026-03-13","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0380","date":"2026-03-14","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0381","date":"2026-03-14","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0382","date":"2026-03-14","cat":"その他","amount":800,"memo":"Bag of Gems"},{"id":"s0383","date":"2026-03-14","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0384","date":"2026-03-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0385","date":"2026-03-17","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0386","date":"2026-03-17","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0387","date":"2026-03-17","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0388","date":"2026-03-17","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0389","date":"2026-03-18","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0390","date":"2026-03-18","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0391","date":"2026-03-18","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0392","date":"2026-03-18","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0393","date":"2026-03-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0394","date":"2026-03-20","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0395","date":"2026-03-20","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0396","date":"2026-03-20","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0397","date":"2026-03-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0398","date":"2026-03-22","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0399","date":"2026-03-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0400","date":"2026-03-23","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0401","date":"2026-03-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0402","date":"2026-03-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0403","date":"2026-03-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0404","date":"2026-03-24","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0405","date":"2026-03-24","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0406","date":"2026-03-24","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0407","date":"2026-03-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0408","date":"2026-03-24","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0409","date":"2026-03-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0410","date":"2026-03-24","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0411","date":"2026-03-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0412","date":"2026-03-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0413","date":"2026-03-25","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0414","date":"2026-03-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0415","date":"2026-03-27","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0416","date":"2026-03-27","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0417","date":"2026-03-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0418","date":"2026-03-27","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0419","date":"2026-03-28","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0420","date":"2026-03-28","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0421","date":"2026-03-28","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0422","date":"2026-03-30","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0423","date":"2026-03-30","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0424","date":"2026-03-30","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0425","date":"2026-03-30","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0426","date":"2026-03-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0427","date":"2026-03-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0428","date":"2026-03-31","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0429","date":"2026-03-31","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0430","date":"2026-03-31","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0431","date":"2026-03-31","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0432","date":"2026-03-31","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0433","date":"2026-03-31","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0434","date":"2026-03-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0435","date":"2026-03-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0436","date":"2026-03-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0437","date":"2026-03-31","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0438","date":"2026-03-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0439","date":"2026-04-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0440","date":"2026-04-01","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0441","date":"2026-04-01","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0442","date":"2026-04-01","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0443","date":"2026-04-01","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0444","date":"2026-04-01","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0445","date":"2026-04-01","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0446","date":"2026-04-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0447","date":"2026-04-01","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0448","date":"2026-04-01","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0449","date":"2026-04-03","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0450","date":"2026-04-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0451","date":"2026-04-03","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0452","date":"2026-04-03","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0453","date":"2026-04-03","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0454","date":"2026-04-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0455","date":"2026-04-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0456","date":"2026-04-03","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0457","date":"2026-04-04","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0458","date":"2026-04-04","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0459","date":"2026-04-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0460","date":"2026-04-04","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0461","date":"2026-04-04","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0462","date":"2026-04-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0463","date":"2026-04-04","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0464","date":"2026-04-04","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0465","date":"2026-04-04","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0466","date":"2026-04-05","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0467","date":"2026-04-05","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0468","date":"2026-04-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0469","date":"2026-04-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0470","date":"2026-04-05","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0471","date":"2026-04-05","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0472","date":"2026-04-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0473","date":"2026-04-05","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0474","date":"2026-04-05","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0475","date":"2026-04-05","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0476","date":"2026-04-05","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0477","date":"2026-04-07","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0478","date":"2026-04-07","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0479","date":"2026-04-07","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0480","date":"2026-04-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0481","date":"2026-04-08","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0482","date":"2026-04-08","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0483","date":"2026-04-08","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0484","date":"2026-04-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0485","date":"2026-04-08","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0486","date":"2026-04-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0487","date":"2026-04-08","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0488","date":"2026-04-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0489","date":"2026-04-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0490","date":"2026-04-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0491","date":"2026-04-09","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0492","date":"2026-04-09","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0493","date":"2026-04-09","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0494","date":"2026-04-09","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0495","date":"2026-04-10","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0496","date":"2026-04-10","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0497","date":"2026-04-10","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0498","date":"2026-04-11","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0499","date":"2026-04-11","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0500","date":"2026-04-11","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0501","date":"2026-04-11","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0502","date":"2026-04-11","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0503","date":"2026-04-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0504","date":"2026-04-12","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0505","date":"2026-04-12","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0506","date":"2026-04-16","cat":"通常パック","amount":650,"memo":"Normal Pack 4"},{"id":"s0507","date":"2026-04-16","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0508","date":"2026-04-16","cat":"Daily Deal","amount":800,"memo":"Daily Deal (30d)"},{"id":"s0509","date":"2026-04-16","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0510","date":"2026-04-16","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0511","date":"2026-04-16","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0512","date":"2026-04-16","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0513","date":"2026-04-17","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0514","date":"2026-04-17","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0515","date":"2026-04-17","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0516","date":"2026-04-17","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0517","date":"2026-04-18","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0518","date":"2026-04-18","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0519","date":"2026-04-18","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0520","date":"2026-04-18","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0521","date":"2026-04-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0522","date":"2026-04-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0523","date":"2026-04-19","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0524","date":"2026-04-19","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0525","date":"2026-04-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0526","date":"2026-04-19","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0527","date":"2026-04-19","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0528","date":"2026-04-20","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0529","date":"2026-04-20","cat":"通常パック","amount":8000,"memo":"Normal Pack 14"},{"id":"s0530","date":"2026-04-20","cat":"通常パック","amount":8000,"memo":"Normal Pack 14"},{"id":"s0531","date":"2026-04-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0532","date":"2026-04-20","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0533","date":"2026-04-20","cat":"通常パック","amount":15800,"memo":"Normal Pack 16"},{"id":"s0534","date":"2026-04-21","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0535","date":"2026-04-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0536","date":"2026-04-21","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0537","date":"2026-04-21","cat":"通常パック","amount":3200,"memo":"Normal Pack 10"},{"id":"s0538","date":"2026-04-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0539","date":"2026-04-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0540","date":"2026-04-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0541","date":"2026-04-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0542","date":"2026-04-24","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0543","date":"2026-04-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0544","date":"2026-04-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0545","date":"2026-04-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0546","date":"2026-04-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0547","date":"2026-04-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0548","date":"2026-04-24","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0549","date":"2026-04-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0550","date":"2026-04-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0551","date":"2026-04-27","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0552","date":"2026-04-27","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0553","date":"2026-04-27","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0554","date":"2026-04-27","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0555","date":"2026-04-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0556","date":"2026-04-30","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0557","date":"2026-04-30","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0558","date":"2026-04-30","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0559","date":"2026-04-30","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0560","date":"2026-04-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0561","date":"2026-04-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0562","date":"2026-04-30","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0563","date":"2026-04-30","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0564","date":"2026-04-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0565","date":"2026-05-02","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0566","date":"2026-05-02","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0567","date":"2026-05-02","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0568","date":"2026-05-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0569","date":"2026-05-02","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0570","date":"2026-05-02","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0571","date":"2026-05-02","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0572","date":"2026-05-04","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0573","date":"2026-05-04","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0574","date":"2026-05-04","cat":"パス系","amount":3200,"memo":"Premium Pass Plus"},{"id":"s0575","date":"2026-05-05","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0576","date":"2026-05-05","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0577","date":"2026-05-05","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0578","date":"2026-05-05","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0579","date":"2026-05-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0580","date":"2026-05-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0581","date":"2026-05-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0582","date":"2026-05-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0583","date":"2026-05-05","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0584","date":"2026-05-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0585","date":"2026-05-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0586","date":"2026-05-12","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0587","date":"2026-05-12","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0588","date":"2026-05-12","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0589","date":"2026-05-12","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0590","date":"2026-05-19","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0591","date":"2026-05-19","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0592","date":"2026-05-19","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0593","date":"2026-05-19","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0594","date":"2026-05-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0595","date":"2026-05-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0596","date":"2026-05-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0597","date":"2026-05-19","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0598","date":"2026-05-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0599","date":"2026-05-19","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0600","date":"2026-05-19","cat":"パス系","amount":3200,"memo":"Premium Pass Plus"},{"id":"s0601","date":"2026-05-20","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0602","date":"2026-05-20","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0603","date":"2026-05-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0604","date":"2026-05-20","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0605","date":"2026-05-20","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0606","date":"2026-05-21","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0607","date":"2026-05-21","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0608","date":"2026-05-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0609","date":"2026-05-21","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0610","date":"2026-05-21","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0611","date":"2026-05-21","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0612","date":"2026-05-21","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0613","date":"2026-05-21","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0614","date":"2026-05-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0615","date":"2026-05-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0616","date":"2026-05-22","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0617","date":"2026-05-22","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0618","date":"2026-05-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0619","date":"2026-05-22","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0620","date":"2026-05-22","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0621","date":"2026-05-23","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0622","date":"2026-05-23","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0623","date":"2026-05-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0624","date":"2026-05-23","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0625","date":"2026-05-23","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0626","date":"2026-05-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0627","date":"2026-05-24","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0628","date":"2026-05-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0629","date":"2026-05-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0630","date":"2026-05-24","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0631","date":"2026-05-24","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0632","date":"2026-05-24","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0633","date":"2026-05-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0634","date":"2026-05-25","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0635","date":"2026-05-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0636","date":"2026-05-25","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0637","date":"2026-05-25","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0638","date":"2026-05-25","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0639","date":"2026-05-25","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0640","date":"2026-05-25","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0641","date":"2026-05-25","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0642","date":"2026-05-25","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0643","date":"2026-05-25","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0644","date":"2026-05-26","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0645","date":"2026-05-26","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0646","date":"2026-05-26","cat":"パス系","amount":800,"memo":"Regular Pass"},{"id":"s0647","date":"2026-05-26","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0648","date":"2026-05-26","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0649","date":"2026-05-26","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0650","date":"2026-05-26","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0651","date":"2026-05-26","cat":"パス系","amount":1600,"memo":"Premium pass"},{"id":"s0652","date":"2026-05-27","cat":"パス系","amount":150,"memo":"Mini Pass"},{"id":"s0653","date":"2026-05-27","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0654","date":"2026-05-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0655","date":"2026-05-28","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0656","date":"2026-05-28","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0657","date":"2026-05-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0658","date":"2026-05-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0659","date":"2026-05-30","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0660","date":"2026-05-31","cat":"Daily Worship","amount":800,"memo":"Daily Worship"},{"id":"s0661","date":"2026-05-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0662","date":"2026-05-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0663","date":"2026-05-31","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0664","date":"2026-05-31","cat":"通常パック","amount":1600,"memo":"Normal Pack 7"},{"id":"s0665","date":"2026-05-31","cat":"公式パック","amount":3200,"memo":"Official pack"},{"id":"s0666","date":"2026-06-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0667","date":"2026-06-02","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0668","date":"2026-06-02","cat":"Daily Deal","amount":800,"memo":"Daily Deal (7d)"},{"id":"s0669","date":"2026-06-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0670","date":"2026-06-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0671","date":"2026-06-02","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0672","date":"2026-06-02","cat":"公式パック","amount":3200,"memo":"Official Pack"},{"id":"s0673","date":"2026-06-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0674","date":"2026-06-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0675","date":"2026-06-03","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0676","date":"2026-06-03","cat":"公式パック","amount":29400,"memo":"Official Pack"},{"id":"s0677","date":"2026-06-09","cat":"公式パック","amount":15800,"memo":"Official Pack"},{"id":"s0678","date":"2026-06-15","cat":"公式パック","amount":15800,"memo":"Official Pack"},{"id":"s0679","date":"2026-06-22","cat":"公式パック","amount":15800,"memo":"Official Pack"},{"id":"s0680","date":"2026-06-23","cat":"通常パック","amount":500,"memo":"Normal Pack 3"},{"id":"s0681","date":"2026-06-23","cat":"通常パック","amount":650,"memo":"Normal Pack 4"},{"id":"s0682","date":"2026-06-23","cat":"Daily Deal","amount":1600,"memo":"Daily Deal (30d)"},{"id":"s0683","date":"2026-06-23","cat":"通常パック","amount":150,"memo":"Normal Pack 1"},{"id":"s0684","date":"2026-06-23","cat":"通常パック","amount":320,"memo":"Normal Pack 2"},{"id":"s0685","date":"2026-06-23","cat":"通常パック","amount":800,"memo":"Normal Pack 5"},{"id":"s0686","date":"2026-06-23","cat":"公式パック","amount":15800,"memo":"Official Pack"},{"id":"s0687","date":"2026-06-28","cat":"公式パック","amount":15800,"memo":"Official Pack"},{"id":"s0688","date":"2026-06-30","cat":"公式パック","amount":8000,"memo":"Official Pack"}];
+let state = {entries:[]};   // entry: {id, date:'YYYY-MM-DD', cat, amount, memo}
+let selectedCat = CATS[0].name;
+let chartMode = "month";
+let canPersist = true;
+
+/* ---------- storage helpers (on-device dual write: localStorage + IndexedDB) ---------- */
+let storageMode = "none"; // "ok" | "none"
+
+/* --- IndexedDB minimal key/value (never throws to callers) --- */
+function idbOpen(){
+  return new Promise((resolve,reject)=>{
+    let req;
+    try{ req = indexedDB.open(IDB_NAME, 1); }
+    catch(e){ return reject(e); }
+    req.onupgradeneeded = ()=>{ try{ req.result.createObjectStore(IDB_STORE); }catch(e){} };
+    req.onsuccess = ()=> resolve(req.result);
+    req.onerror   = ()=> reject(req.error);
+  });
+}
+async function idbGet(){
+  try{
+    const db = await idbOpen();
+    return await new Promise((resolve,reject)=>{
+      const tx = db.transaction(IDB_STORE,"readonly");
+      const rq = tx.objectStore(IDB_STORE).get(IDB_KEY);
+      rq.onsuccess = ()=> resolve(rq.result || null);
+      rq.onerror   = ()=> reject(rq.error);
+    });
+  }catch(e){ return null; }
+}
+async function idbSet(val){
+  try{
+    const db = await idbOpen();
+    return await new Promise((resolve,reject)=>{
+      const tx = db.transaction(IDB_STORE,"readwrite");
+      tx.objectStore(IDB_STORE).put(val, IDB_KEY);
+      tx.oncomplete = ()=> resolve(true);
+      tx.onerror    = ()=> reject(tx.error);
+      tx.onabort    = ()=> reject(tx.error);
+    });
+  }catch(e){ return false; }
+}
+
+/* --- localStorage helpers --- */
+function lsGet(){
+  try{ const raw = localStorage.getItem(KEY); return raw ? JSON.parse(raw) : null; }
+  catch(e){ return null; }
+}
+function lsSet(val){
+  try{ localStorage.setItem(KEY, JSON.stringify(val)); return true; }
+  catch(e){ return false; }
+}
+
+/* pick the healthier of two candidate states: more entries wins; tie → newer savedAt */
+function pickState(a,b){
+  const an = (a && Array.isArray(a.entries)) ? a.entries.length : -1;
+  const bn = (b && Array.isArray(b.entries)) ? b.entries.length : -1;
+  if(an < 0 && bn < 0) return null;
+  if(an !== bn) return an > bn ? a : b;
+  return ((a.savedAt||0) >= (b.savedAt||0)) ? a : b;
+}
+
+async function requestPersist(){
+  try{
+    if(navigator.storage && navigator.storage.persist){ await navigator.storage.persist(); }
+  }catch(e){ /* unsupported — ignore */ }
+}
+
+async function load(){
+  await requestPersist();
+  const lsState  = lsGet();          // object or null
+  const idbState = await idbGet();   // object or null
+  const existed  = !!lsState || !!idbState;
+
+  let picked = pickState(lsState, idbState);
+  if(!picked || !Array.isArray(picked.entries)) picked = {entries:[]};
+  state = picked;
+  if(!Array.isArray(state.entries)) state.entries = [];
+
+  if(!existed){
+    // first ever launch on this device → load the migrated seed
+    state = {entries: SEED.slice(), savedAt: 0};
+    await save();
+    setLastExportCount(SEED.length); // baseline so seed itself never nags
+  }else{
+    // re-sync both stores from the adopted copy (self-heal a corrupt/stale side)
+    await save();
+    if(lastExportCount() === null) setLastExportCount(state.entries.length);
+  }
+  updateBackupNudge();
+}
+
+async function save(){
+  state.savedAt = Date.now();
+  const okLS  = lsSet(state);
+  const okIDB = await idbSet(state);
+  const ok = okLS || okIDB;
+  storageMode = ok ? "ok" : "none";
+  canPersist = ok;
+  document.getElementById("storageWarn").style.display = ok ? "none" : "block";
+  updateSaveBadge(ok);
+  updateBackupNudge();
+}
+
+function updateSaveBadge(ok){
+  const el = document.getElementById("saveBadge");
+  if(!el) return;
+  if(!ok){
+    el.innerHTML = '<span class="dot bad"></span>保存できない環境';
+    el.className = "save-badge bad"; return;
+  }
+  const t = new Date();
+  const hh = String(t.getHours()).padStart(2,"0"), mm = String(t.getMinutes()).padStart(2,"0");
+  el.innerHTML = '<span class="dot ok"></span>自動保存済み '+hh+':'+mm;
+  el.className = "save-badge ok";
+}
+
+/* ---------- backup nudge (recommend export after +30 new entries) ---------- */
+function lastExportCount(){
+  const v = parseInt(localStorage.getItem(EXPORT_KEY) || "", 10);
+  return isNaN(v) ? null : v;
+}
+function setLastExportCount(n){
+  try{ localStorage.setItem(EXPORT_KEY, String(n)); }catch(e){}
+}
+function updateBackupNudge(){
+  const el = document.getElementById("backupNudge");
+  if(!el) return;
+  const base = lastExportCount();
+  if(base === null){ el.style.display = "none"; return; }
+  const diff = state.entries.length - base;
+  if(diff >= BACKUP_THRESHOLD){
+    const numEl = el.querySelector(".bn-num");
+    if(numEl) numEl.textContent = diff;
+    el.style.display = "block";
+  }else{
+    el.style.display = "none";
+  }
+}
+
+/* ---------- utils ---------- */
+const yen = n => "¥" + Math.round(n).toLocaleString("ja-JP");
+const yenPlain = n => Math.round(n).toLocaleString("ja-JP");
+const monthKey = d => d.slice(0,7);
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+function catColor(name){ const c=CATS.find(c=>c.name===name); return c?c.color:"#9a9183"; }
+
+function monthlyTotals(){
+  const map = {};
+  for(const e of state.entries){ const k=monthKey(e.date); map[k]=(map[k]||0)+e.amount; }
+  return map;
+}
+function sortedMonths(){
+  return Object.keys(monthlyTotals()).sort();
+}
+function totalSum(){ return state.entries.reduce((s,e)=>s+e.amount,0); }
+
+/* ---------- render: hero ---------- */
+function renderHero(){
+  const total = totalSum();
+  const months = sortedMonths();
+  const nowKey = new Date().toISOString().slice(0,7);
+  const mt = monthlyTotals();
+  const thisMonth = mt[nowKey]||0;
+  const avg = months.length ? total/months.length : 0;
+
+  animateNum(document.getElementById("heroCum"), total, true);
+  document.getElementById("heroMonth").textContent = yen(thisMonth);
+  document.getElementById("heroAvg").textContent   = yen(avg);
+  document.getElementById("heroCount").textContent = state.entries.length;
+  document.getElementById("heroSpan").textContent  = months.length ? months.length+"ヶ月" : "—";
+}
+function animateNum(el, target, withYen){
+  const start = parseInt((el.dataset.cur||"0"),10)||0;
+  const dur = 480, t0 = performance.now();
+  function step(t){
+    const p = Math.min(1,(t-t0)/dur);
+    const e = 1-Math.pow(1-p,3);
+    const val = Math.round(start+(target-start)*e);
+    el.innerHTML = (withYen?'<span class="yen">¥</span>':'') + yenPlain(val);
+    if(p<1) requestAnimationFrame(step); else el.dataset.cur=target;
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---------- render: quick add chips ---------- */
+function renderChips(){
+  const ac = document.getElementById("amtChips");
+  ac.innerHTML="";
+  AMT_PRESETS.forEach(v=>{
+    const b=document.createElement("div");
+    b.className="chip amt"; b.textContent="+"+yenPlain(v);
+    b.onclick=()=>{ const cur=parseAmt(); document.getElementById("amount").value=yenPlain(cur+v); };
+    ac.appendChild(b);
+  });
+  const clr=document.createElement("div");
+  clr.className="chip amt"; clr.textContent="C"; clr.style.color="var(--muted-2)";
+  clr.onclick=()=>{ document.getElementById("amount").value=""; document.getElementById("amount").focus(); };
+  ac.appendChild(clr);
+
+  const cc=document.getElementById("catChips");
+  cc.innerHTML="";
+  CATS.forEach(c=>{
+    const b=document.createElement("div");
+    b.className="chip cat"+(c.name===selectedCat?" sel":"");
+    b.textContent=c.name; b.dataset.cat=c.name;
+    b.onclick=()=>{ selectedCat=c.name; renderChips(); };
+    cc.appendChild(b);
+  });
+}
+function parseAmt(){
+  const raw=document.getElementById("amount").value.replace(/[^\d]/g,"");
+  return raw?parseInt(raw,10):0;
+}
+
+/* ---------- render: chart ---------- */
+function renderChart(){
+  const box=document.getElementById("chart");
+  const mtMap=monthlyTotals();
+  let months=sortedMonths();
+  if(months.length===0){ box.innerHTML='<div class="empty">記録するとここに推移が出ます</div>'; return; }
+  months=months.slice(-12);
+
+  const W=Math.max(320, months.length*54), H=210, padL=8, padR=8, padT=14, padB=26;
+  const plotW=W-padL-padR, plotH=H-padT-padB;
+
+  let cum=0; const cumSeries={};
+  for(const m of sortedMonths()){ cum+=mtMap[m]; cumSeries[m]=cum; }
+
+  let maxV;
+  if(chartMode==="month") maxV=Math.max(...months.map(m=>mtMap[m]||0));
+  else maxV=Math.max(...months.map(m=>cumSeries[m]||0));
+  maxV=maxV||1;
+
+  const bw=Math.min(30, plotW/months.length*0.52);
+  const gap=plotW/months.length;
+  let bars="", pts=[], labels="";
+
+  months.forEach((m,i)=>{
+    const cx=padL+gap*i+gap/2;
+    const mv=mtMap[m]||0;
+    const bh=(mv/maxV)*plotH;
+    const by=padT+plotH-bh;
+    const active = chartMode==="month";
+    bars+=`<rect x="${(cx-bw/2).toFixed(1)}" y="${by.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,bh).toFixed(1)}" rx="3"
+      fill="${active?'url(#gGold)':'#3a3320'}"></rect>`;
+    if(active && mv>0){
+      bars+=`<text x="${cx.toFixed(1)}" y="${(by-4).toFixed(1)}" text-anchor="middle" font-family="Oswald" font-size="9.5" fill="#9a7c34">${(mv/1000).toFixed(mv>=100000?0:1)}k</text>`;
+    }
+    const cv=cumSeries[m]||0;
+    const cy=padT+plotH-(cv/maxV)*plotH;
+    pts.push([cx,cy,cv]);
+    const lab=m.slice(2).replace("-","/");
+    labels+=`<text x="${cx.toFixed(1)}" y="${(H-8).toFixed(1)}" text-anchor="middle" font-family="Oswald" font-size="10" fill="#6f6656">${lab}</text>`;
+  });
+
+  let line="", dots="";
+  if(chartMode==="cum"){
+    line=`<polyline fill="none" stroke="#cbb98a" stroke-width="2" stroke-linejoin="round"
+      points="${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(" ")}"/>`;
+    dots=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="#14110a" stroke="#cbb98a" stroke-width="2"/>`).join("");
+    const last=pts[pts.length-1];
+    dots+=`<text x="${last[0].toFixed(1)}" y="${(last[1]-8).toFixed(1)}" text-anchor="end" font-family="Oswald" font-size="10" fill="#cbb98a">${yen(last[2])}</text>`;
+  }else{
+    line=`<polyline fill="none" stroke="#cbb98a" stroke-width="1.5" stroke-dasharray="3 3" opacity="0.55"
+      points="${pts.map(p=>{const cy=padT+plotH-((cumSeries[months[pts.indexOf(p)]])/Math.max(...months.map(m=>cumSeries[m]))* plotH); return p[0].toFixed(1)+','+cy.toFixed(1);}).join(" ")}"/>`;
+  }
+
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="課金推移">
+    <defs>
+      <linearGradient id="gGold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#f6cd6e"/><stop offset="1" stop-color="#9a7c34"/>
+      </linearGradient>
+    </defs>
+    <line x1="${padL}" y1="${padT+plotH}" x2="${W-padR}" y2="${padT+plotH}" stroke="#2c2716"/>
+    ${bars}${line}${dots}${labels}
+  </svg>`;
+}
+
+/* ---------- render: monthly ledger ---------- */
+function renderLedger(){
+  const el=document.getElementById("ledger");
+  const mt=monthlyTotals();
+  const months=sortedMonths().reverse();
+  if(months.length===0){ el.innerHTML='<div class="empty">まだ記録がありません</div>'; return; }
+  const max=Math.max(...months.map(m=>mt[m]));
+  const cnt={};
+  for(const e of state.entries){ const k=monthKey(e.date); cnt[k]=(cnt[k]||0)+1; }
+  el.innerHTML=months.map(m=>{
+    const v=mt[m], w=(v/max*100).toFixed(1);
+    const label=m.slice(0,4)+"/"+m.slice(5);
+    return `<div class="lrow">
+      <div class="lmonth">${label}</div>
+      <div class="lbar-track"><div class="lbar-fill" style="width:${w}%"></div></div>
+      <div class="lval">${yen(v)}<small>${cnt[m]||0}件</small></div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- render: category ---------- */
+function renderCat(){
+  const el=document.getElementById("catBreak");
+  const total=totalSum();
+  if(total===0){ el.innerHTML='<div class="empty">—</div>'; return; }
+  const sums={};
+  for(const e of state.entries){ sums[e.cat]=(sums[e.cat]||0)+e.amount; }
+  const rows=Object.entries(sums).sort((a,b)=>b[1]-a[1]);
+  const max=rows[0][1];
+  el.innerHTML=rows.map(([name,v])=>{
+    const pct=(v/total*100).toFixed(1);
+    const w=(v/max*100).toFixed(1);
+    const col=catColor(name);
+    return `<div>
+      <div class="catrow">
+        <div class="catname"><span class="cdot" style="background:${col}"></span>${name}</div>
+        <div class="catval">${yen(v)} <span style="color:var(--muted-2)">${pct}%</span></div>
+      </div>
+      <div class="cattrack"><div class="catfill" style="width:${w}%;background:${col}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- render: entries ---------- */
+function renderEntries(){
+  const el=document.getElementById("entries");
+  if(state.entries.length===0){ el.innerHTML='<div class="empty">最初の記録を刻もう</div>'; return; }
+  const list=[...state.entries].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id)).slice(0,40);
+  el.innerHTML=list.map(e=>{
+    const d=e.date.slice(5).replace("-","/");
+    return `<div class="entry">
+      <div class="edate">${d}</div>
+      <div class="ecat">${e.cat}${e.memo?`<span class="memo">${escapeHtml(e.memo)}</span>`:""}</div>
+      <div class="eval">${yen(e.amount)}</div>
+      <button class="del" data-id="${e.id}" aria-label="削除">✕</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll(".del").forEach(b=>{
+    b.onclick=async()=>{ state.entries=state.entries.filter(x=>x.id!==b.dataset.id); await save(); renderAll(); };
+  });
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+/* ---------- add ---------- */
+async function addEntry(){
+  const amount=parseAmt();
+  if(amount<=0){ document.getElementById("amount").focus(); toast("金額を入れて"); return; }
+  const date=document.getElementById("date").value || new Date().toISOString().slice(0,10);
+  const memo=document.getElementById("memo").value.trim();
+  state.entries.push({id:uid(),date,cat:selectedCat,amount,memo});
+  await save();
+  document.getElementById("amount").value="";
+  document.getElementById("memo").value="";
+  renderAll();
+  toast("刻んだ  "+yen(amount));
+  document.getElementById("amount").focus();
+}
+
+/* ---------- toast ---------- */
+let toastT;
+function toast(msg){
+  const t=document.getElementById("toast");
+  t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove("show"),1400);
+}
+
+/* ---------- import / export / reset ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="kingshot_ledger_"+new Date().toISOString().slice(0,10)+".json";
+  a.click(); URL.revokeObjectURL(url); toast("書き出した");
+  setLastExportCount(state.entries.length);
+  updateBackupNudge();
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=async()=>{
+    try{
+      const data=JSON.parse(r.result);
+      let incoming=[];
+      if(Array.isArray(data)) incoming=data;
+      else if(Array.isArray(data.entries)) incoming=data.entries;
+      else throw new Error("形式が違う");
+      // normalize
+      incoming=incoming.map(e=>({
+        id: e.id||uid(),
+        date: (e.date||new Date().toISOString().slice(0,10)).slice(0,10),
+        cat: e.cat || e.category || "占い/その他",
+        amount: Math.round(Number(e.amount||e.price||e.yen||0)),
+        memo: e.memo || e.note || ""
+      })).filter(e=>e.amount>0);
+      state.entries=state.entries.concat(incoming);
+      await save(); renderAll();
+      toast(incoming.length+"件 読み込み");
+    }catch(err){ toast("読み込み失敗"); alert("読み込めませんでした: "+err.message+"\n\n配列 [{date, cat, amount, memo}] か、{entries:[...]} 形式のJSONを渡してください。"); }
+  };
+  r.readAsText(file);
+}
+async function resetAll(){
+  if(!confirm("全ての記録を消します。取り消せません。よろしいですか？")) return;
+  state={entries:[]}; await save(); renderAll(); toast("消去した");
+}
+
+/* ---------- wire up ---------- */
+function renderAll(){ renderHero(); renderChart(); renderLedger(); renderCat(); renderEntries(); }
+
+document.getElementById("addBtn").onclick=addEntry;
+document.getElementById("amount").addEventListener("keydown",e=>{ if(e.key==="Enter") addEntry(); });
+document.getElementById("amount").addEventListener("input",e=>{
+  const cur=e.target.selectionStart; const digits=e.target.value.replace(/[^\d]/g,"");
+  e.target.value=digits?parseInt(digits,10).toLocaleString("ja-JP"):"";
+});
+document.getElementById("modeSeg").querySelectorAll("button").forEach(b=>{
+  b.onclick=()=>{ chartMode=b.dataset.mode;
+    document.querySelectorAll("#modeSeg button").forEach(x=>x.classList.remove("on"));
+    b.classList.add("on"); renderChart(); };
+});
+document.getElementById("exportBtn").onclick=exportData;
+document.getElementById("importBtn").onclick=()=>document.getElementById("fileInput").click();
+document.getElementById("fileInput").onchange=e=>{ if(e.target.files[0]) importData(e.target.files[0]); e.target.value=""; };
+document.getElementById("resetBtn").onclick=resetAll;
+document.getElementById("nudgeExport").onclick=exportData;
+
+/* ---------- service worker (PWA / offline) ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("sw.js").catch(()=>{});
+  });
+}
+
+/* ---------- init ---------- */
+(async function init(){
+  document.getElementById("date").value=new Date().toISOString().slice(0,10);
+  renderChips();
+  await load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
